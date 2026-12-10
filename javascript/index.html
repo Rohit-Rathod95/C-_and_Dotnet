@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Demo</title>
+
+</head>
+<body>
+
+    <style src="style.css"></style>
+    <h1 id="demo"></h1>
+    <p>hello, world!</p>
+    <script>
+        console.log("Hello, World!");
+        const greeting = "Welcome to JavaScript!";
+        console.log(greeting);
+        console.warn("This is a warning message.");
+        console.error("This is an error message.");
+        alert("This is an alert message.");
+        document.write("This is a message written to the document.");
+        document.getElementById("demo").innerHTML = "This is a message displayed in the demo element.";
+
+        var name = "John Doe";
+        var age= 30;
+        console.log("Name: " + name + ", Age: " + age);
+
+        let city = "New York";
+        const country = "USA";
+        city = "Los Angeles"; // Reassigning a let variable
+        console.log("City: " + city + ", Country: " + country);
+        let Studentname="Rohit Rathod";
+        let College ="Shri Ramdeobaba College of Engineering and Management";
+        let Branch="Electronics and Telecommunication";
+        let Year="final Year";
+        let Studentage=21;
+        console.log("Name: " + Studentname + ", College: " + College + ", Branch: " + Branch + ", Year: " + Year + ", Age: " + age);
+        function addNumbers(a, b) {
+            return a + b;
+        }
+        const sum = addNumbers(5, 10);
+        document.write("<br>Sum of 5 and 10 is: " + sum);
+    </script>
+
+
+</body>
+</html>

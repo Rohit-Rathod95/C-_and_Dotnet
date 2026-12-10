@@ -1,0 +1,24 @@
+#myButton {
+    background-color: #649265;
+    color: white;
+    padding: 10px 20px;
+    border: solid 1px #081109;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#myButton:hover {
+    background-color: #388E3C;
+}
+
+#count {
+    font-size: 30px;
+    font-weight: bold;
+} 
+
+#head {
+    font-size: 24px;
+    font-weight: bold;
+    color: #649265;
+    border-bottom: solid 2px #090909;
+}
