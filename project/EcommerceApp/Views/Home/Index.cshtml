@@ -1,0 +1,163 @@
+﻿@model EcommerceApp.ViewModels.StorefrontViewModel
+@{
+    ViewData["Title"] = "Objects for a slower, softer home";
+}
+
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> A little more at home</span>
+        <h1>Make space<br />for <em>living.</em></h1>
+        <p>Considered pieces for the everyday. Made to be lived with, loved, and passed along.</p>
+        <a class="button button-dark" href="#collections">
+            Explore the collection
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"></path></svg>
+        </a>
+        <div class="hero-social-proof">
+            <div class="avatar-stack" aria-hidden="true">
+                <span>J</span><span>M</span><span>A</span><span>+</span>
+            </div>
+            <p><strong>4.9/5</strong> from 2,400+ happy homes</p>
+        </div>
+    </div>
+    <div class="hero-art">
+        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Warm, sunlit living room with thoughtfully chosen furniture" />
+        <div class="hero-image-label"><span>01 / 04</span><span>Slow mornings, softer spaces</span></div>
+        <div class="hero-sticker" aria-label="Designed to last">
+            <span class="sticker-star" aria-hidden="true">✳</span>
+            <span>Designed<br />to last</span>
+        </div>
+    </div>
+</section>
+
+<section class="benefit-strip" aria-label="Shopping benefits">
+    <div><span class="benefit-icon" aria-hidden="true">✦</span><span>Thoughtful materials</span></div>
+    <div><span class="benefit-icon" aria-hidden="true">↗</span><span>Made for everyday</span></div>
+    <div><span class="benefit-icon" aria-hidden="true">♡</span><span>Free shipping over $100</span></div>
+    <div><span class="benefit-icon" aria-hidden="true">⌁</span><span>30-day easy returns</span></div>
+</section>
+
+<section class="collection-section" id="collections">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">The good stuff</span>
+            <h2>Find your <em>feel.</em></h2>
+        </div>
+        <p>Little details. Big difference.<br />Pieces that feel like they’ve always been yours.</p>
+    </div>
+
+    <div class="collection-toolbar">
+        <div class="category-filters" role="group" aria-label="Filter products by category">
+            <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">
+                All Products <span>@Model.Products.Count</span>
+            </button>
+            @foreach (var category in Model.Categories)
+            {
+                var categoryName = string.IsNullOrWhiteSpace(category.Name) ? "Uncategorized" : category.Name;
+                var productCount = Model.Products.Count(product => product.CategoryId == category.Id);
+                <button class="filter-chip" type="button" data-filter="@category.Id" aria-pressed="false">
+                    @categoryName <span>@productCount</span>
+                </button>
+            }
+        </div>
+        <span class="results-count" aria-live="polite">Showing <strong>@Model.Products.Count</strong> pieces</span>
+    </div>
+
+    <div class="product-grid">
+        @foreach (var product in Model.Products)
+        {
+            var categoryName = string.IsNullOrWhiteSpace(product.Category?.Name)
+                ? "Uncategorized"
+                : product.Category.Name;
+            var productName = string.IsNullOrWhiteSpace(product.Name) ? "Unnamed product" : product.Name;
+            <article class="product-card"
+                     data-category="@product.CategoryId"
+                     data-product-id="@product.Id"
+                     data-name="@productName"
+                     data-description="@(product.Description ?? string.Empty)"
+                     data-category-name="@categoryName">
+                <div class="product-image">
+                    <button class="wishlist-button" type="button"
+                            aria-label="Add @productName to wishlist" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8.8 1.8Z"></path></svg>
+                    </button>
+                    @if (string.IsNullOrWhiteSpace(product.ImageUrl))
+                    {
+                        <div class="product-placeholder" role="img" aria-label="Image unavailable for @productName">
+                            <span aria-hidden="true">✳</span>
+                            <span>Image coming soon</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <img src="@product.ImageUrl" alt="@productName" loading="lazy" />
+                    }
+                    @if (product.StockQuantity > 0)
+                    {
+                        <button class="quick-add" type="button" data-product-id="@product.Id">
+                            <span class="quick-add-label">Add to bag</span>
+                            <span aria-hidden="true">+</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="quick-add" type="button" data-product-id="@product.Id" disabled>
+                            <span class="quick-add-label">Out of stock</span>
+                            <span aria-hidden="true">—</span>
+                        </button>
+                    }
+                </div>
+                <div class="product-info">
+                    <div class="product-copy">
+                        <span class="product-category">@categoryName</span>
+                        <h3>@productName</h3>
+                        <p>@(string.IsNullOrWhiteSpace(product.Description) ? "No description available." : product.Description)</p>
+                        <span class="stock-status @(product.StockQuantity > 0 ? "in-stock" : "out-of-stock")">
+                            @(product.StockQuantity > 0 ? $"{product.StockQuantity} in stock" : "Out of stock")
+                        </span>
+                    </div>
+                    <div class="product-purchase">
+                        <span class="product-id">Product #@product.Id</span>
+                        <strong>@product.Price.ToString("C")</strong>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+    @if (Model.Products.Count == 0)
+    {
+        <p class="empty-state" role="status">There are no products available right now. Please check back soon.</p>
+    }
+    else
+    {
+        <p class="empty-state" role="status" hidden>No products match your search or selected category. Try changing your filters.</p>
+    }
+    <div class="collection-cta"><a class="button button-outline" href="#collections">View all pieces <span aria-hidden="true">↗</span></a></div>
+</section>
+
+<section class="editor-note" id="shipping">
+    <div class="editor-image">
+        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="A calm bedroom styled with natural textures and warm light" loading="lazy" />
+        <span class="image-caption">A room to exhale in</span>
+    </div>
+    <div class="editor-copy">
+        <span class="eyebrow">A note from us</span>
+        <h2>Less, but<br /><em>more meaningful.</em></h2>
+        <p>We believe the best rooms aren’t finished in a day. They’re collected slowly, filled with stories, and always a little bit in progress.</p>
+        <a class="text-link" href="#collections">Get to know us <span aria-hidden="true">→</span></a>
+        <span class="editor-flower" aria-hidden="true">✳</span>
+    </div>
+</section>
+
+<section class="newsletter">
+    <span class="eyebrow">A good thing in your inbox</span>
+    <h2>A little note from <em>home.</em></h2>
+    <p>New pieces, slow-living inspiration, and 10% off your first order.</p>
+    <form class="newsletter-form">
+        <label class="visually-hidden" for="newsletter-email">Your email address</label>
+        <input id="newsletter-email" type="email" placeholder="Your email address" required />
+        <button type="submit" aria-label="Subscribe to the newsletter">Count me in <span aria-hidden="true">→</span></button>
+    </form>
+    <span class="newsletter-success" role="status" hidden>Thanks! This was a preview; no email was sent.</span>
+    <span class="newsletter-disclaimer">Preview only — your email isn't stored.</span>
+    <span class="newsletter-flower" aria-hidden="true">✳</span>
+</section>

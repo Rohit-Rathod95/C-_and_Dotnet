@@ -1,0 +1,16 @@
+@model EcommerceApp.Models.OrderStatus
+
+@{
+    var (label, badgeClass) = Model switch
+    {
+        EcommerceApp.Models.OrderStatus.Pending => ("Pending", "text-bg-warning"),
+        EcommerceApp.Models.OrderStatus.Confirmed => ("Confirmed", "text-bg-info"),
+        EcommerceApp.Models.OrderStatus.Processing => ("Processing", "text-bg-primary"),
+        EcommerceApp.Models.OrderStatus.Shipped => ("Shipped", "text-bg-secondary"),
+        EcommerceApp.Models.OrderStatus.Delivered => ("Delivered", "text-bg-success"),
+        EcommerceApp.Models.OrderStatus.Cancelled => ("Cancelled", "text-bg-danger"),
+        _ => ("Unknown", "text-bg-dark")
+    };
+}
+
+<span class="badge rounded-pill @badgeClass">@label</span>

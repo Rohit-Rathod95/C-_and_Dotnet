@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <title>@ViewData["Title"] - Form & Field</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/EcommerceApp.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="announcement-bar">
+        <p>Thoughtful design, delivered to your door <span aria-hidden="true">✦</span> Free shipping on orders over $100</p>
+    </div>
+    <header class="store-header">
+        <a class="store-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Form and Field home">
+            <span class="brand-mark" aria-hidden="true">f.</span>
+            <span>form <span class="brand-amp">&</span> field</span>
+        </a>
+        <nav class="store-nav" aria-label="Main navigation">
+            <a asp-area="" asp-controller="Home" asp-action="Index">Shop</a>
+            <a asp-area="" asp-controller="Dashboard" asp-action="Index">Management Dashboard</a>
+            <a asp-area="" asp-controller="Products" asp-action="Index">Product Management</a>
+            <a asp-area="" asp-controller="Categories" asp-action="Index">Category Management</a>
+            <a asp-area="" asp-controller="Orders" asp-action="Index">Order Management</a>
+            <a href="#collections">Collections</a>
+            <a href="#story">Our story</a>
+        </nav>
+        <div class="header-actions">
+            <label class="search-box" for="product-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+                <input id="product-search" type="search" placeholder="Search our store" autocomplete="off" />
+            </label>
+            <button class="cart-button" type="button" aria-label="Shopping bag, 0 items" aria-expanded="false" aria-controls="cart-popover">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+                <span class="cart-label">Bag</span>
+                <span class="cart-count" aria-live="polite">0</span>
+            </button>
+            <div class="cart-popover" id="cart-popover" hidden>
+                <h2>Your bag <span class="cart-popover-count">(0)</span></h2>
+                <p class="cart-empty">Your bag is taking a breather.</p>
+                <ul class="cart-items"></ul>
+                <button class="cart-close" type="button">Keep browsing <span aria-hidden="true">→</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="store-footer" id="story">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a class="store-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">f.</span>
+                    <span>form <span class="brand-amp">&</span> field</span>
+                </a>
+                <p>Make room for the things<br />that make a house a home.</p>
+            </div>
+            <div class="footer-links">
+                <h2>Explore</h2>
+                <a href="#collections">Shop all</a>
+                <a href="#collections">New arrivals</a>
+                <a href="#collections">Our story</a>
+            </div>
+            <div class="footer-links">
+                <h2>Here to help</h2>
+                <a href="mailto:hello@formandfield.example">Contact us</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy policy</a>
+                <a href="#shipping">Shipping & returns</a>
+            </div>
+            <div class="footer-note">
+                <span class="footer-spark" aria-hidden="true">✳</span>
+                <p>Good things take time.<br />So does making a home.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Form & Field</span>
+            <span>Made for living, wherever you are.</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

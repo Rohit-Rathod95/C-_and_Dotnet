@@ -1,0 +1,162 @@
+@baseUrl = http://localhost:5116
+@productId = 999999
+@categoryId = 999999
+@orderId = 999999
+
+# These are local-development examples. Write requests change the database.
+# Do not expose the unauthenticated management API publicly.
+# If cookie authentication is added later, protect unsafe API methods against CSRF.
+
+### List products
+GET {{baseUrl}}/api/products
+
+### Filter, sort, and paginate products
+GET {{baseUrl}}/api/products?search=sample&categoryId=1&minPrice=10&maxPrice=100&inStock=true&page=1&pageSize=10&sortBy=price&sortOrder=asc
+
+### Get a product
+GET {{baseUrl}}/api/products/1
+
+### Create a product
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "API Sample Product",
+  "description": "Created through the local development API.",
+  "price": 24.50,
+  "stockQuantity": 12,
+  "imageUrl": null,
+  "categoryId": 1
+}
+
+### Update a product (replace @productId with the ID returned by create)
+PUT {{baseUrl}}/api/products/{{productId}}
+Content-Type: application/json
+
+{
+  "name": "API Sample Product Updated",
+  "description": "Updated through the local development API.",
+  "price": 25.00,
+  "stockQuantity": 10,
+  "imageUrl": null,
+  "categoryId": 1
+}
+
+### Delete a product (a product referenced by orders returns 409)
+DELETE {{baseUrl}}/api/products/{{productId}}
+
+### Invalid product request (expected 400)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": " ",
+  "price": -1,
+  "stockQuantity": -2,
+  "categoryId": 999999
+}
+
+### Missing product (expected 404)
+GET {{baseUrl}}/api/products/999999
+
+### List categories
+GET {{baseUrl}}/api/categories
+
+### Get a category
+GET {{baseUrl}}/api/categories/1
+
+### List products in a category
+GET {{baseUrl}}/api/categories/1/products
+
+### Create a category
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "API Demo Category"
+}
+
+### Update a category (replace @categoryId with the ID returned by create)
+PUT {{baseUrl}}/api/categories/{{categoryId}}
+Content-Type: application/json
+
+{
+  "name": "API Demo Category Updated"
+}
+
+### Delete a category (a category containing products returns 409)
+DELETE {{baseUrl}}/api/categories/{{categoryId}}
+
+### Duplicate category name (expected 409 if the name already exists)
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics"
+}
+
+### Filter and paginate orders
+GET {{baseUrl}}/api/orders?status=Shipped&customerSearch=Priya&page=1&pageSize=10&fromDate=2026-12-01T00:00:00Z&toDate=2026-12-31T23:59:59Z
+
+### Get order details including historical line prices
+GET {{baseUrl}}/api/orders/1
+
+### Create an order (server calculates price and deducts stock)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "API Demo Customer",
+  "customerEmail": "api-demo@example.com",
+  "shippingAddress": "1 Sample Street, Nagpur",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ]
+}
+
+### Request a valid transition for a newly created pending order
+PATCH {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### Cancel an eligible order and confirm inventory restoration
+PATCH {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled",
+  "confirmCancellation": true
+}
+
+### Invalid status transition from Pending to Processing (expected 409)
+PATCH {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Processing"
+}
+
+### Insufficient inventory (expected 409)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "API Stock Test",
+  "customerEmail": "stock-test@example.com",
+  "shippingAddress": "2 Sample Street, Nagpur",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2147483647
+    }
+  ]
+}
+
+### Missing order (expected 404)
+GET {{baseUrl}}/api/orders/999999

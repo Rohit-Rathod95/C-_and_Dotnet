@@ -1,0 +1,337 @@
+@model EcommerceApp.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Management Dashboard";
+}
+
+<div class="container py-4 dashboard-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-1">Management Dashboard</h1>
+            <p class="text-muted mb-0">A live overview of products, orders, stock and demo sales.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-dark" asp-controller="Products" asp-action="Create">Create Product</a>
+            <a class="btn btn-outline-dark" asp-controller="Orders" asp-action="Create">Create Order</a>
+        </div>
+    </div>
+
+    <div class="alert alert-warning" role="note">
+        Local development notice: management pages are not protected by authentication. Recorded sales are demo figures, not verified payments.
+    </div>
+
+    <div class="alert alert-info" role="note">
+        Recorded sales include <strong>Shipped</strong> and <strong>Delivered</strong> orders, using each order's stored total.
+        Pending, Confirmed, Processing and Cancelled orders are excluded. The current order workflow has no Paid status or payment gateway.
+        Order dates are grouped by their UTC calendar month.
+    </div>
+
+    <section aria-labelledby="dashboard-summary-heading" class="mb-4">
+        <h2 id="dashboard-summary-heading" class="visually-hidden">Summary</h2>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Total Products</p>
+                        <p class="h3 mb-0">@Model.Products.TotalProducts</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Total Categories</p>
+                        <p class="h3 mb-0">@Model.Categories.TotalCategories</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Total Orders</p>
+                        <p class="h3 mb-0">@Model.Orders.TotalOrders</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Recorded Sales</p>
+                        <p class="h3 mb-0">@Model.Revenue.TotalRecordedSales.ToString("C")</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Pending Orders</p>
+                        <p class="h3 mb-0">@Model.Orders.PendingOrderCount</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Low Stock Products</p>
+                        <p class="h3 mb-0">@Model.Products.LowStockProductCount</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Out of Stock</p>
+                        <p class="h3 mb-0">@Model.Products.OutOfStockProductCount</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="card h-100 dashboard-stat-card">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Current Month Sales</p>
+                        <p class="h3 mb-0">@Model.Revenue.CurrentMonthRecordedSales.ToString("C")</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="dashboard-analytics-heading" class="mb-4">
+        <h2 id="dashboard-analytics-heading" class="h3 mb-3">Analytics</h2>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h5">Recorded Sales by Month</h3>
+                        <p class="small text-muted">Latest six UTC calendar months, including months with no sales.</p>
+                        <div class="dashboard-monthly-sales">
+                            @foreach (var month in Model.MonthlySales)
+                            {
+                                <div class="dashboard-month-row">
+                                    <span class="dashboard-month-label">@month.MonthLabel</span>
+                                    <div class="progress dashboard-month-progress"
+                                         role="progressbar"
+                                         aria-label="@month.MonthLabel recorded sales"
+                                         aria-valuenow="@month.BarWidthPercent"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                        <div class="progress-bar dashboard-month-bar"
+                                             style="width: @month.BarWidthPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                    </div>
+                                    <span class="dashboard-month-value">@month.RecordedSales.ToString("C")</span>
+                                </div>
+                            }
+                        </div>
+                        @if (Model.Revenue.TotalRecordedSales == 0)
+                        {
+                            <p class="text-muted mb-0 mt-3">No recorded sales yet.</p>
+                        }
+                    </div>
+                </article>
+            </div>
+            <div class="col-lg-5">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h5">Order Status Distribution</h3>
+                        @if (Model.Orders.TotalOrders == 0)
+                        {
+                            <p class="text-muted mb-0">No orders are available.</p>
+                        }
+                        else
+                        {
+                            <div class="dashboard-status-list">
+                                @foreach (var status in Model.OrderStatusDistribution)
+                                {
+                                    <div class="dashboard-status-row">
+                                        <span><partial name="_StatusBadge" model="status.Status" /></span>
+                                        <div class="progress dashboard-status-progress"
+                                             role="progressbar"
+                                             aria-label="@status.Status order share"
+                                             aria-valuenow="@status.Percentage"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                            <div class="progress-bar bg-secondary"
+                                                 style="width: @status.Percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                        </div>
+                                        <span class="small text-end">@status.OrderCount (@status.Percentage.ToString("0.#")%)</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <dl class="row small mt-3 mb-0">
+                            <dt class="col">Paid orders</dt>
+                            <dd class="col-auto mb-0">@Model.Orders.PaidOrderCount</dd>
+                            <dt class="col-12 fw-normal text-muted">The current OrderStatus enum has no Paid value.</dt>
+                        </dl>
+                    </div>
+                </article>
+            </div>
+            <div class="col-12">
+                <article class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h3 class="h5 mb-1">Top-Selling Products</h3>
+                                <p class="small text-muted mb-0">Units and sales use historical order item prices.</p>
+                            </div>
+                            <span class="small text-muted">Average qualifying order: @Model.Revenue.AverageQualifyingOrderValue.ToString("C")</span>
+                        </div>
+                        @if (Model.TopSellingProducts.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No qualifying product sales are available.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Product</th>
+                                            <th scope="col">Units sold</th>
+                                            <th scope="col" class="text-end">Recorded sales</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var product in Model.TopSellingProducts)
+                                        {
+                                            <tr>
+                                                <td>@product.ProductName</td>
+                                                <td>@product.UnitsSold</td>
+                                                <td class="text-end">@product.RecordedSales.ToString("C")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="dashboard-management-heading" class="mb-4">
+        <h2 id="dashboard-management-heading" class="h3 mb-3">Management</h2>
+        <div class="row g-3">
+            <div class="col-xl-7">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h3 class="h5 mb-1">Recent Orders</h3>
+                                <p class="small text-muted mb-0">Showing the five most recent orders.</p>
+                            </div>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Orders" asp-action="Index">All Orders</a>
+                        </div>
+                        @if (Model.RecentOrders.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No orders have been placed yet.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Order</th>
+                                            <th scope="col">Customer</th>
+                                            <th scope="col">Date (local)</th>
+                                            <th scope="col">Total</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var order in Model.RecentOrders)
+                                        {
+                                            <tr>
+                                                <td>#@order.Id</td>
+                                                <td>@order.CustomerName</td>
+                                                <td>@order.OrderDate.ToLocalTime().ToString("g")</td>
+                                                <td>@order.TotalAmount.ToString("C")</td>
+                                                <td><partial name="_StatusBadge" model="order.Status" /></td>
+                                                <td class="text-end">
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       asp-controller="Orders"
+                                                       asp-action="Details"
+                                                       asp-route-id="@order.Id">View</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+            <div class="col-xl-5">
+                <article class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h3 class="h5 mb-1">Inventory Alerts</h3>
+                                <p class="small text-muted mb-0">
+                                    @Model.AffectedInventoryProductCount affected product(s); showing up to eight.
+                                    @Model.Products.AvailableInventoryUnits available unit(s).
+                                </p>
+                            </div>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Products" asp-action="Index">All Products</a>
+                        </div>
+                        @if (Model.InventoryAlerts.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No low-stock or out-of-stock products.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col">Product</th>
+                                            <th scope="col">Category</th>
+                                            <th scope="col">Stock</th>
+                                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var product in Model.InventoryAlerts)
+                                        {
+                                            <tr>
+                                                <td>@product.Name</td>
+                                                <td>@product.CategoryName</td>
+                                                <td>
+                                                    <span class="badge rounded-pill @(product.StockQuantity <= 0 ? "text-bg-danger" : "text-bg-warning")">
+                                                        @(product.StockQuantity <= 0 ? "Out of stock" : $"Low ({product.StockQuantity})")
+                                                    </span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <a class="btn btn-sm btn-outline-secondary"
+                                                       asp-controller="Products"
+                                                       asp-action="Edit"
+                                                       asp-route-id="@product.Id">Edit</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <nav aria-label="Management shortcuts" class="dashboard-shortcuts">
+        <h2 class="h3 mb-3">Quick Links</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-dark" asp-controller="Products" asp-action="Index">Product Management</a>
+            <a class="btn btn-outline-dark" asp-controller="Categories" asp-action="Index">Category Management</a>
+            <a class="btn btn-outline-dark" asp-controller="Orders" asp-action="Index">Order Management</a>
+            <a class="btn btn-outline-dark" asp-controller="Products" asp-action="Create">Create Product</a>
+            <a class="btn btn-outline-dark" asp-controller="Orders" asp-action="Create">Create Order</a>
+            <a class="btn btn-outline-dark" asp-controller="Home" asp-action="Index">Customer Storefront</a>
+        </div>
+    </nav>
+</div>
